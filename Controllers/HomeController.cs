@@ -1,46 +1,42 @@
-using BoyamaKitabi.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+using BoyamaKitabi.Models;
+using System.Diagnostics;
 
 namespace BoyamaKitabi.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly ILogger<HomeController> _logger;
+        private readonly IWebHostEnvironment _env;
+
+        public HomeController(ILogger<HomeController> logger, IWebHostEnvironment env)
+        {
+            _logger = logger;
+            _env = env;
+        }
+
         public IActionResult Index()
         {
-            var resimListesi = new List<Resim>();
+            // Resimlerin olduÄŸu klasÃ¶r
+            var resimYolu = Path.Combine(_env.WebRootPath, "img");
+            List<Resim> resimler = new List<Resim>();
 
-            // Resimlerin olduðu klasör
-            string imgKlasorYolu = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img");
-
-            // Klasör varsa içini oku
-            if (Directory.Exists(imgKlasorYolu))
+            // KlasÃ¶r var mÄ± kontrol et
+            if (Directory.Exists(resimYolu))
             {
-                // Klasördeki tüm dosyalarý al
-                var dosyalar = Directory.GetFiles(imgKlasorYolu);
-                int idSayaci = 1;
-
+                var dosyalar = Directory.GetFiles(resimYolu);
                 foreach (var dosya in dosyalar)
                 {
-                    // Sadece resim dosyalarýný al (jpg, png, jpeg)
-                    string uzantý = Path.GetExtension(dosya).ToLower();
-                    if (uzantý != ".jpg" && uzantý != ".png" && uzantý != ".jpeg") continue;
-
-                    string dosyaAdi = Path.GetFileName(dosya);
-
-                    // Listeye ekle
-                    resimListesi.Add(new Resim
+                    var dosyaAdi = Path.GetFileName(dosya);
+                    // Sadece resim dosyalarÄ±nÄ± listeye ekle
+                    if (dosyaAdi.EndsWith(".jpg") || dosyaAdi.EndsWith(".png") || dosyaAdi.EndsWith(".jpeg") || dosyaAdi.EndsWith(".webp"))
                     {
-                        Id = idSayaci++,
-                        Ad = Path.GetFileNameWithoutExtension(dosyaAdi), // Dosya adý (uzantýsýz)
-                        DosyaYolu = "/img/" + dosyaAdi
-                    });
+                        resimler.Add(new Resim { Ad = dosyaAdi, DosyaYolu = "/img/" + dosyaAdi });
+                    }
                 }
             }
 
-            return View(resimListesi);
+            return View(resimler);
         }
     }
 }
