@@ -1,0 +1,22 @@
+# 1. Aşama: İnşaat (Build)
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Dosyaları kopyala
+COPY . .
+
+# Projeyi derle (Restore & Publish)
+RUN dotnet restore
+RUN dotnet publish -c Release -o /app/publish
+
+# 2. Aşama: Çalıştırma (Run)
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app/publish .
+
+# Port ayarı (Render genelde 8080 sever)
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+
+# Başlatma komutu (DİKKAT: Proje adın farklıysa BoyamaKitabi.dll kısmını düzelt)
+ENTRYPOINT ["dotnet", "BoyamaKitabi.dll"]
