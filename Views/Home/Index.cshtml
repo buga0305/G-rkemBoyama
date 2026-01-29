@@ -1,516 +1,514 @@
-﻿@model List<BoyamaKitabi.Models.Resim>
+@model List<BoyamaKitabi.Models.Resim>
 
 @{
     ViewData["Title"] = "Görkem & Buyaa";
-    Layout = null; /* Çakışmayı önlemek için layout'u kapatıyoruz */
 }
 
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Görkem & Buyaa</title>
-    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 
-    <style>
-        /* --- TEMEL AYARLAR --- */
-        :root {
-            --ask-moru: #9b59b6;      
-            --koyu-mor: #8e44ad;      
-            --gunes-sarisi: #f1c40f;  
-            --tatli-sari: #f39c12;    
-            --yazi-rengi: #2c3e50;
-        }
+<style>
+    /* --- TEMEL AYARLAR --- */
+    :root {
+        --ask-moru: #9b59b6;      
+        --koyu-mor: #8e44ad;      
+        --gunes-sarisi: #f1c40f;  
+        --tatli-sari: #f39c12;    
+        --yazi-rengi: #2c3e50;
+    }
 
-        body { 
-            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-            font-family: 'Quicksand', sans-serif;
-            user-select: none; touch-action: none; margin: 0; padding: 15px; 
-            color: var(--yazi-rengi);
-            overflow-x: hidden;
-        }
+    body { 
+        background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        font-family: 'Quicksand', sans-serif;
+        /* DÜZELTME: touch-action: none KALDIRILDI. Artık sayfa kayabilir. */
+        margin: 0; padding: 15px; 
+        color: var(--yazi-rengi);
+        overflow-x: hidden; /* Sadece yatay taşmayı engelle */
+    }
 
-        /* ARKA PLAN SÜSLERİ (YÜZEN KALPLER) */
-        .arkaplan-susleri {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            overflow: hidden; z-index: -1; pointer-events: none;
-        }
-        .yuzen-kalp {
-            position: absolute; bottom: -100px;
-            color: rgba(155, 89, 182, 0.15);
-            font-size: 40px;
-            animation: yukselis 15s linear infinite;
-        }
-        .yuzen-kalp:nth-child(2n) { color: rgba(241, 196, 15, 0.15); }
-        
-        /* DÜZELTME 1: @@ EKLENDİ */
-        @@keyframes yukselis {
-            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-            20% { opacity: 1; }
-            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
-        }
+    /* ARKA PLAN SÜSLERİ */
+    .arkaplan-susleri {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        overflow: hidden; z-index: -1; pointer-events: none;
+    }
+    .yuzen-kalp {
+        position: absolute; bottom: -100px;
+        color: rgba(155, 89, 182, 0.15);
+        font-size: 40px;
+        animation: yukselis 15s linear infinite;
+    }
+    .yuzen-kalp:nth-child(2n) { color: rgba(241, 196, 15, 0.15); }
+    
+    @@keyframes yukselis {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
 
-        /* MODAL (HAKKINDA PENCERESİ) */
-        .modal-perde {
-            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
-            background-color: rgba(142, 68, 173, 0.4); backdrop-filter: blur(8px);
-            justify-content: center; align-items: center;
-        }
+    /* MODAL (HAKKINDA PENCERESİ) */
+    .modal-perde {
+        display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+        background-color: rgba(142, 68, 173, 0.4); backdrop-filter: blur(8px);
+        justify-content: center; align-items: center;
+    }
 
-        .modal-icerik {
-            background-color: white; margin: auto; padding: 0;
-            border: 4px solid var(--ask-moru); border-radius: 30px;
-            width: 90%; max-width: 500px;
-            box-shadow: 0 20px 50px rgba(142, 68, 173, 0.3);
-            position: relative; animation: pencereAcilis 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
+    .modal-icerik {
+        background-color: white; margin: auto; padding: 0;
+        border: 4px solid var(--ask-moru); border-radius: 30px;
+        width: 90%; max-width: 500px;
+        box-shadow: 0 20px 50px rgba(142, 68, 173, 0.3);
+        position: relative; animation: pencereAcilis 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
 
-        /* DÜZELTME 2: @@ EKLENDİ */
-        @@keyframes pencereAcilis { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @@keyframes pencereAcilis { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        .modal-baslik {
-            background: var(--ask-moru); color: white; padding: 20px; text-align: center;
-            font-family: 'Pacifico', cursive; font-size: 1.8rem;
-            border-bottom: 5px solid var(--gunes-sarisi); border-radius: 25px 25px 0 0;
-        }
+    .modal-baslik {
+        background: var(--ask-moru); color: white; padding: 20px; text-align: center;
+        font-family: 'Pacifico', cursive; font-size: 1.8rem;
+        border-bottom: 5px solid var(--gunes-sarisi); border-radius: 25px 25px 0 0;
+    }
 
-        .modal-govde { padding: 30px; text-align: center; font-size: 1.1rem; line-height: 1.8; color: #555; }
-        
-        .modal-kapat-btn {
-            background: var(--gunes-sarisi); color: white; border: none; padding: 12px 30px;
-            border-radius: 50px; font-weight: bold; cursor: pointer; margin-top: 20px;
-            transition: 0.3s; font-size: 1.1rem; box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
-        }
-        .modal-kapat-btn:hover { transform: scale(1.1) rotate(-2deg); background: var(--tatli-sari); }
+    .modal-govde { padding: 30px; text-align: center; font-size: 1.1rem; line-height: 1.8; color: #555; }
+    
+    .modal-kapat-btn {
+        background: var(--gunes-sarisi); color: white; border: none; padding: 12px 30px;
+        border-radius: 50px; font-weight: bold; cursor: pointer; margin-top: 20px;
+        transition: 0.3s; font-size: 1.1rem; box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
+    }
+    .modal-kapat-btn:hover { transform: scale(1.1) rotate(-2deg); background: var(--tatli-sari); }
 
-        .ask-notu { 
-            font-style: italic; color: var(--koyu-mor); margin-bottom: 20px; font-weight: 600;
-            background: #fff8e1; padding: 20px; border-radius: 20px; border-left: 6px solid var(--gunes-sarisi);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-        }
+    .ask-notu { 
+        font-style: italic; color: var(--koyu-mor); margin-bottom: 20px; font-weight: 600;
+        background: #fff8e1; padding: 20px; border-radius: 20px; border-left: 6px solid var(--gunes-sarisi);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
 
-        .proje-kunye { font-size: 0.85rem; color: #999; margin-top: 20px; border-top: 1px dashed #ddd; padding-top: 15px; }
+    .proje-kunye { font-size: 0.85rem; color: #999; margin-top: 20px; border-top: 1px dashed #ddd; padding-top: 15px; }
 
-        /* BAŞLIK */
-        .baslik-alani { text-align: center; margin-bottom: 25px; position: relative; z-index: 2; }
-        .baslik-alani h1 { 
-            font-family: 'Pacifico', cursive;
-            color: var(--koyu-mor); margin: 0; font-size: 3rem; 
-            text-shadow: 3px 3px 0px rgba(241, 196, 15, 0.5);
-            letter-spacing: 1px;
-        }
-        
-        .kalp { color: #e74c3c; animation: atis 1s infinite alternate; display: inline-block; filter: drop-shadow(0 0 5px red); }
-        
-        /* DÜZELTME 3: @@ EKLENDİ */
-        @@keyframes atis { from { transform: scale(1); } to { transform: scale(1.3); } }
+    /* BAŞLIK */
+    .baslik-alani { text-align: center; margin-bottom: 25px; position: relative; z-index: 2; }
+    .baslik-alani h1 { 
+        font-family: 'Pacifico', cursive;
+        color: var(--koyu-mor); margin: 0; font-size: 3rem; 
+        text-shadow: 3px 3px 0px rgba(241, 196, 15, 0.5);
+        letter-spacing: 1px;
+    }
+    
+    .kalp { color: #e74c3c; animation: atis 1s infinite alternate; display: inline-block; filter: drop-shadow(0 0 5px red); }
+    @@keyframes atis { from { transform: scale(1); } to { transform: scale(1.3); } }
 
-        /* GALERİ */
-        .galeri-container {
-            display: flex; gap: 15px; overflow-x: auto; padding: 15px;
-            background: rgba(255, 255, 255, 0.8);
-            border: 3px solid var(--ask-moru); border-radius: 25px; margin-bottom: 25px;
-            box-shadow: 0 10px 25px rgba(142, 68, 173, 0.15);
-            backdrop-filter: blur(5px);
-        }
-        .resim-kutusu {
-            min-width: 90px; height: 90px; cursor: pointer; border: 3px solid #eee;
-            border-radius: 18px; transition: 0.3s; padding: 8px; background: white;
-        }
-        .resim-kutusu:hover { transform: translateY(-8px) rotate(-3deg); border-color: var(--gunes-sarisi); }
-        .resim-kutusu.secili { 
-            border-color: var(--koyu-mor); background-color: #f3e5f5;
-            transform: scale(1.1); box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3);
-        }
-        .resim-kutusu img { width: 100%; height: 100%; object-fit: contain; }
+    /* GALERİ */
+    .galeri-container {
+        display: flex; gap: 15px; overflow-x: auto; padding: 15px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 3px solid var(--ask-moru); border-radius: 25px; margin-bottom: 25px;
+        box-shadow: 0 10px 25px rgba(142, 68, 173, 0.15);
+        backdrop-filter: blur(5px);
+        /* Galeri içinde yatay kaydırmaya izin ver */
+        touch-action: pan-x; 
+    }
+    .resim-kutusu {
+        min-width: 90px; height: 90px; cursor: pointer; border: 3px solid #eee;
+        border-radius: 18px; transition: 0.3s; padding: 8px; background: white;
+    }
+    .resim-kutusu:hover { transform: translateY(-8px) rotate(-3deg); border-color: var(--gunes-sarisi); }
+    .resim-kutusu.secili { 
+        border-color: var(--koyu-mor); background-color: #f3e5f5;
+        transform: scale(1.1); box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3);
+    }
+    .resim-kutusu img { width: 100%; height: 100%; object-fit: contain; }
 
-        /* ÇALIŞMA ALANI */
-        .calisma-alani { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; position: relative; z-index: 2; }
-        
-        /* KONTROL PANELİ */
-        .kontrol-paneli {
-            background: white; padding: 15px 25px; border-radius: 40px;
-            display: flex; flex-direction: column; align-items: center; gap: 15px;
-            box-shadow: 0 15px 35px rgba(142, 68, 173, 0.2); width: fit-content; 
-            border: 4px solid var(--ask-moru);
-            max-width: 100%;
-        }
+    /* ÇALIŞMA ALANI */
+    .calisma-alani { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; position: relative; z-index: 2; }
+    
+    /* KONTROL PANELİ */
+    .kontrol-paneli {
+        background: white; padding: 15px 25px; border-radius: 40px;
+        display: flex; flex-direction: column; align-items: center; gap: 15px;
+        box-shadow: 0 15px 35px rgba(142, 68, 173, 0.2); width: fit-content; 
+        border: 4px solid var(--ask-moru);
+        max-width: 100%;
+    }
 
-        .ust-araclar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
-        
-        /* BUTONLAR */
-        .arac-btn {
-            width: 55px; height: 55px; border: none; border-radius: 50%;
-            cursor: pointer; font-size: 24px; display: flex; align-items: center; justify-content: center;
-            background: #f0f0f0; color: var(--koyu-mor); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 5px 0 #ddd;
-        }
-        .arac-btn:active { transform: translateY(5px); box-shadow: none; }
-        .arac-btn:hover { background: var(--gunes-sarisi); color: white; transform: translateY(-3px); }
-        .arac-btn.aktif { 
-            background: var(--ask-moru); color: white; transform: scale(1.1); 
-            box-shadow: 0 5px 0 var(--koyu-mor);
-        }
-        
-        .sep { width: 2px; height: 40px; background: #eee; margin: 0 10px; border-radius: 2px; }
+    .ust-araclar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    
+    /* BUTONLAR */
+    .arac-btn {
+        width: 55px; height: 55px; border: none; border-radius: 50%;
+        cursor: pointer; font-size: 24px; display: flex; align-items: center; justify-content: center;
+        background: #f0f0f0; color: var(--koyu-mor); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 5px 0 #ddd;
+    }
+    .arac-btn:active { transform: translateY(5px); box-shadow: none; }
+    .arac-btn:hover { background: var(--gunes-sarisi); color: white; transform: translateY(-3px); }
+    .arac-btn.aktif { 
+        background: var(--ask-moru); color: white; transform: scale(1.1); 
+        box-shadow: 0 5px 0 var(--koyu-mor);
+    }
+    
+    .sep { width: 2px; height: 40px; background: #eee; margin: 0 10px; border-radius: 2px; }
 
-        /* SLIDER */
-        .slider-kutu { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .slider-baslik { font-size: 11px; color: var(--ask-moru); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
-        input[type=range] { width: 100px; accent-color: var(--ask-moru); cursor: pointer; }
+    /* SLIDER */
+    .slider-kutu { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .slider-baslik { font-size: 11px; color: var(--ask-moru); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+    input[type=range] { width: 100px; accent-color: var(--ask-moru); cursor: pointer; }
 
-        /* RENK PALETİ */
-        .renk-paleti {
-            display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
-            background: #f9f9f9; padding: 12px; border-radius: 25px; 
-            max-width: 700px; border: 1px solid #eee;
-        }
-        .renk-topu {
-            width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
-            border: 3px solid white; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        .renk-topu:hover { transform: scale(1.2); z-index: 5; }
-        .renk-topu.aktif-renk { 
-            border: 3px solid var(--gunes-sarisi); transform: scale(1.25); 
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
-        }
+    /* RENK PALETİ */
+    .renk-paleti {
+        display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+        background: #f9f9f9; padding: 12px; border-radius: 25px; 
+        max-width: 700px; border: 1px solid #eee;
+    }
+    .renk-topu {
+        width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+        border: 3px solid white; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .renk-topu:hover { transform: scale(1.2); z-index: 5; }
+    .renk-topu.aktif-renk { 
+        border: 3px solid var(--gunes-sarisi); transform: scale(1.25); 
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+    }
 
-        .ozel-renk-wrapper {
-            width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
-            border: 3px solid white; cursor: pointer; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
-        }
-        .ozel-renk-wrapper:hover { transform: rotate(45deg) scale(1.1); }
-        #ozelRenkSecici { width: 150%; height: 150%; margin: -25%; cursor: pointer; opacity: 0; }
+    .ozel-renk-wrapper {
+        width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+        border: 3px solid white; cursor: pointer; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
+    }
+    .ozel-renk-wrapper:hover { transform: rotate(45deg) scale(1.1); }
+    #ozelRenkSecici { width: 150%; height: 150%; margin: -25%; cursor: pointer; opacity: 0; }
 
-        canvas { 
-            background-color: white; border: 8px solid white; border-radius: 20px; cursor: crosshair;
-            box-shadow: 0 15px 40px rgba(142, 68, 173, 0.2); max-width: 100%; height: auto; touch-action: none;
-        }
+    /* DÜZELTME: Sadece Canvas üzerinde dokunma engellendi */
+    canvas { 
+        background-color: white; border: 8px solid white; border-radius: 20px; cursor: crosshair;
+        box-shadow: 0 15px 40px rgba(142, 68, 173, 0.2); max-width: 100%; height: auto; 
+        touch-action: none; /* Bu satır sadece tuvali kilitler, sayfayı değil */
+    }
 
-        .alt-mesaj {
-            margin-top: 30px; text-align: center; color: var(--ask-moru); font-weight: 700; font-size: 1rem;
-            background: white; padding: 15px 30px; border-radius: 50px; display: inline-block;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05); font-family: 'Pacifico', cursive;
-        }
-    </style>
-</head>
-<body>
+    .alt-mesaj {
+        margin-top: 30px; text-align: center; color: var(--ask-moru); font-weight: 700; font-size: 1rem;
+        background: white; padding: 15px 30px; border-radius: 50px; display: inline-block;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05); font-family: 'Pacifico', cursive;
+    }
+</style>
 
-    <div class="arkaplan-susleri">
-        <div class="yuzen-kalp" style="left: 10%; animation-duration: 12s; animation-delay: 0s;">💜</div>
-        <div class="yuzen-kalp" style="left: 20%; animation-duration: 15s; animation-delay: 2s;">💛</div>
-        <div class="yuzen-kalp" style="left: 35%; animation-duration: 10s; animation-delay: 5s;">💜</div>
-        <div class="yuzen-kalp" style="left: 50%; animation-duration: 18s; animation-delay: 1s;">💛</div>
-        <div class="yuzen-kalp" style="left: 65%; animation-duration: 14s; animation-delay: 3s;">💜</div>
-        <div class="yuzen-kalp" style="left: 80%; animation-duration: 11s; animation-delay: 6s;">💛</div>
-        <div class="yuzen-kalp" style="left: 90%; animation-duration: 16s; animation-delay: 4s;">💜</div>
-    </div>
+<div class="arkaplan-susleri">
+    <div class="yuzen-kalp" style="left: 10%; animation-duration: 12s; animation-delay: 0s;">💜</div>
+    <div class="yuzen-kalp" style="left: 20%; animation-duration: 15s; animation-delay: 2s;">💛</div>
+    <div class="yuzen-kalp" style="left: 35%; animation-duration: 10s; animation-delay: 5s;">💜</div>
+    <div class="yuzen-kalp" style="left: 50%; animation-duration: 18s; animation-delay: 1s;">💛</div>
+    <div class="yuzen-kalp" style="left: 65%; animation-duration: 14s; animation-delay: 3s;">💜</div>
+    <div class="yuzen-kalp" style="left: 80%; animation-duration: 11s; animation-delay: 6s;">💛</div>
+    <div class="yuzen-kalp" style="left: 90%; animation-duration: 16s; animation-delay: 4s;">💜</div>
+</div>
 
-    <div id="hakkindaModal" class="modal-perde">
-        <div class="modal-icerik">
-            <div class="modal-baslik">Görkem İçin... 💜</div>
-            <div class="modal-govde">
-                <div class="ask-notu">
-                    "Canımın içi, Seni çok seviyorum. Senin için yaptığım ve yapacağım her şey o kadar güzel geliyor ki anlatamam. 
-                    Bu oyunu da sadece istediğin için veya söz verdiğim için değil, seni mutlu etmek için yapıyorum. 
-                    Bundan sonra da İnşallah seni mutlu etmek için elimden ne geliyorsa yapacağım bitanem."
-                </div>
-                
-                <p>Bu proje, <strong>Buyaa</strong> tarafından <strong>Görkem</strong>'e özel olarak hazırlanmıştır.</p>
-                
-                <div class="proje-kunye">Sadece senin için...</div>
-
-                <button class="modal-kapat-btn" onclick="hakkindaKapat()">Kapat ❤️</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="text-center">
-        
-        <div class="baslik-alani">
-            <h1>Görkem <span class="kalp">❤️</span> Buyaa</h1>
-        </div>
-
-        <div class="galeri-container">
-            @foreach (var resim in Model)
-            {
-                <div class="resim-kutusu" onclick="resmiYukle(this, '@resim.DosyaYolu')">
-                    <img src="@resim.DosyaYolu" />
-                </div>
-            }
-        </div>
-
-        <div class="calisma-alani">
-            
-            <div class="kontrol-paneli">
-                <div class="ust-araclar">
-                    <button class="arac-btn" onclick="hakkindaAc()" title="Hakkında" style="background:#3498db; color:white;">ℹ️</button>
-                    <div class="sep"></div>
-                    
-                    <button class="arac-btn" onclick="geriAl()" title="Geri Al">↩️</button>
-                    <button class="arac-btn" onclick="ileriAl()" title="İleri Al">↪️</button>
-                    
-                    <div class="sep"></div>
-
-                    <button class="arac-btn aktif" id="btnKalem" onclick="aracDegistir('kalem')" title="Kalem">✏️</button>
-                    <button class="arac-btn" id="btnKova" onclick="aracDegistir('kova')" title="Sihirli Kova">🪣</button>
-                    <button class="arac-btn" id="btnSilgi" onclick="aracDegistir('silgi')" title="Silgi">🧽</button>
-
-                    <div class="sep"></div>
-
-                    <div class="slider-kutu">
-                        <span class="slider-baslik">Kalınlık</span>
-                        <input type="range" id="kalinlikAyari" min="1" max="50" value="5">
-                    </div>
-                    
-                    <div class="sep"></div>
-
-                    <button class="arac-btn" onclick="resmiIndir()" style="background:#27ae60; color:white;" title="Kaydet">💾</button>
-                    <button class="arac-btn" onclick="resmiTemizle()" style="background:#e74c3c; color:white;" title="Temizle">🗑️</button>
-                </div>
-
-                <div class="renk-paleti" id="renkKutusu">
-                    <div class="ozel-renk-wrapper" title="Özel Renk Seç">
-                        <input type="color" id="ozelRenkSecici">
-                    </div>
-                </div>
+<div id="hakkindaModal" class="modal-perde">
+    <div class="modal-icerik">
+        <div class="modal-baslik">Görkem İçin... 💜</div>
+        <div class="modal-govde">
+            <div class="ask-notu">
+                "Canımın içi, Seni çok seviyorum. Senin için yaptığım ve yapacağım her şey o kadar güzel geliyor ki anlatamam. 
+                Bu oyunu da sadece istediğin için veya söz verdiğim için değil, seni mutlu etmek için yapıyorum. 
+                Bundan sonra da İnşallah seni mutlu etmek için elimden ne geliyorsa yapacağım bitanem."
             </div>
             
-            <canvas id="tuval" width="800" height="600"></canvas>
+            <p>Bu proje, <strong>Buyaa</strong> tarafından <strong>Görkem</strong>'e özel olarak hazırlanmıştır.</p>
+            
+            <div class="proje-kunye">Sadece senin için...</div>
 
-            <div class="alt-mesaj">
-                Buyaa'dan Görkem'e, sonsuz sevgiyle... 💜💛
-            </div>
+            <button class="modal-kapat-btn" onclick="hakkindaKapat()">Kapat ❤️</button>
         </div>
     </div>
+</div>
 
-    <script>
-        const tuval = document.getElementById('tuval');
-        const ctx = tuval.getContext('2d', { willReadFrequently: true });
+<div class="text-center">
+    
+    <div class="baslik-alani">
+        <h1>Görkem <span class="kalp">❤️</span> Buyaa</h1>
+    </div>
+
+    <div class="galeri-container">
+        @foreach (var resim in Model)
+        {
+            <div class="resim-kutusu" onclick="resmiYukle(this, '@resim.DosyaYolu')">
+                <img src="@resim.DosyaYolu" />
+            </div>
+        }
+    </div>
+
+    <div class="calisma-alani">
         
-        // Değişkenler
-        let aktifArac = 'kalem'; 
-        let cizimYapiyor = false;
-        let aktifRenk = "#8e44ad"; 
-        let aktifKalinlik = 5;
-        let yuklenenResim = null; 
+        <div class="kontrol-paneli">
+            <div class="ust-araclar">
+                <button class="arac-btn" onclick="hakkindaAc()" title="Hakkında" style="background:#3498db; color:white;">ℹ️</button>
+                <div class="sep"></div>
+                
+                <button class="arac-btn" onclick="geriAl()" title="Geri Al">↩️</button>
+                <button class="arac-btn" onclick="ileriAl()" title="İleri Al">↪️</button>
+                
+                <div class="sep"></div>
 
-        let gecmis = [];
-        let gelecek = [];
+                <button class="arac-btn aktif" id="btnKalem" onclick="aracDegistir('kalem')" title="Kalem">✏️</button>
+                <button class="arac-btn" id="btnKova" onclick="aracDegistir('kova')" title="Sihirli Kova">🪣</button>
+                <button class="arac-btn" id="btnSilgi" onclick="aracDegistir('silgi')" title="Silgi">🧽</button>
+
+                <div class="sep"></div>
+
+                <div class="slider-kutu">
+                    <span class="slider-baslik">Kalınlık</span>
+                    <input type="range" id="kalinlikAyari" min="1" max="50" value="5">
+                </div>
+                
+                <div class="sep"></div>
+
+                <button class="arac-btn" onclick="resmiIndir()" style="background:#27ae60; color:white;" title="Kaydet">💾</button>
+                <button class="arac-btn" onclick="resmiTemizle()" style="background:#e74c3c; color:white;" title="Temizle">🗑️</button>
+            </div>
+
+            <div class="renk-paleti" id="renkKutusu">
+                <div class="ozel-renk-wrapper" title="Özel Renk Seç">
+                    <input type="color" id="ozelRenkSecici">
+                </div>
+            </div>
+        </div>
         
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        <canvas id="tuval" width="800" height="600"></canvas>
 
-        // --- MODAL FONKSİYONLARI ---
-        function hakkindaAc() { document.getElementById("hakkindaModal").style.display = "flex"; }
-        function hakkindaKapat() { document.getElementById("hakkindaModal").style.display = "none"; }
-        window.onclick = function(event) { if (event.target == document.getElementById("hakkindaModal")) hakkindaKapat(); }
+        <div class="alt-mesaj">
+            Buyaa'dan Görkem'e, sonsuz sevgiyle... 💜💛
+        </div>
+    </div>
+</div>
 
-        // --- RENKLER (GENİŞLETİLMİŞ PALET) ---
-        const renkler = [
-            "#000000", "#555555", "#95a5a6", "#ffffff", 
-            "#c0392b", "#e74c3c", "#ff7675", "#fd79a8", 
-            "#d35400", "#e67e22", "#f39c12", "#f1c40f", "#ffeaa7",
-            "#1e8449", "#27ae60", "#2ecc71", "#badc58", 
-            "#16a085", "#1abc9c", "#3498db", "#2980b9", "#74b9ff", 
-            "#8e44ad", "#9b59b6", "#a29bfe", "#6c5ce7", "#2c3e50",
-            "#ffe0bd", "#ffcd94", "#fab1a0", "#CD853F", "#A0522D", "#8B4513"
-        ];
+<script>
+    const tuval = document.getElementById('tuval');
+    const ctx = tuval.getContext('2d', { willReadFrequently: true });
+    
+    // Değişkenler
+    let aktifArac = 'kalem'; 
+    let cizimYapiyor = false;
+    let aktifRenk = "#8e44ad"; 
+    let aktifKalinlik = 5;
+    let yuklenenResim = null; 
 
-        const paletKutusu = document.getElementById('renkKutusu');
-        const ozelRenkWrapper = document.querySelector('.ozel-renk-wrapper');
-        
-        renkler.forEach(renk => {
-            const top = document.createElement('div');
-            top.className = 'renk-topu';
-            top.style.backgroundColor = renk;
-            if(renk === "#8e44ad") top.classList.add('aktif-renk');
-            top.onclick = () => renkSec(renk, top);
-            paletKutusu.insertBefore(top, ozelRenkWrapper.nextSibling); 
-        });
+    let gecmis = [];
+    let gelecek = [];
+    
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-        function renkSec(renk, element) {
-            aktifRenk = renk;
-            document.querySelectorAll('.renk-topu').forEach(t => t.classList.remove('aktif-renk'));
-            if(element) element.classList.add('aktif-renk');
-            if(aktifArac === 'silgi') aracDegistir('kalem');
+    // --- MODAL FONKSİYONLARI ---
+    function hakkindaAc() { document.getElementById("hakkindaModal").style.display = "flex"; }
+    function hakkindaKapat() { document.getElementById("hakkindaModal").style.display = "none"; }
+    window.onclick = function(event) { if (event.target == document.getElementById("hakkindaModal")) hakkindaKapat(); }
+
+    // --- RENKLER ---
+    const renkler = [
+        "#000000", "#555555", "#95a5a6", "#ffffff", 
+        "#c0392b", "#e74c3c", "#ff7675", "#fd79a8", 
+        "#d35400", "#e67e22", "#f39c12", "#f1c40f", "#ffeaa7",
+        "#1e8449", "#27ae60", "#2ecc71", "#badc58", 
+        "#16a085", "#1abc9c", "#3498db", "#2980b9", "#74b9ff", 
+        "#8e44ad", "#9b59b6", "#a29bfe", "#6c5ce7", "#2c3e50",
+        "#ffe0bd", "#ffcd94", "#fab1a0", "#CD853F", "#A0522D", "#8B4513"
+    ];
+
+    const paletKutusu = document.getElementById('renkKutusu');
+    const ozelRenkWrapper = document.querySelector('.ozel-renk-wrapper');
+    
+    renkler.forEach(renk => {
+        const top = document.createElement('div');
+        top.className = 'renk-topu';
+        top.style.backgroundColor = renk;
+        if(renk === "#8e44ad") top.classList.add('aktif-renk');
+        top.onclick = () => renkSec(renk, top);
+        paletKutusu.insertBefore(top, ozelRenkWrapper.nextSibling); 
+    });
+
+    function renkSec(renk, element) {
+        aktifRenk = renk;
+        document.querySelectorAll('.renk-topu').forEach(t => t.classList.remove('aktif-renk'));
+        if(element) element.classList.add('aktif-renk');
+        if(aktifArac === 'silgi') aracDegistir('kalem');
+    }
+
+    document.getElementById('ozelRenkSecici').addEventListener('input', (e) => {
+        aktifRenk = e.target.value;
+        if(aktifArac === 'silgi') aracDegistir('kalem');
+    });
+
+    document.getElementById('kalinlikAyari').addEventListener('input', (e) => aktifKalinlik = e.target.value);
+
+    // --- ARAÇLAR ---
+    function aracDegistir(arac) {
+        aktifArac = arac;
+        document.querySelectorAll('.arac-btn').forEach(btn => btn.classList.remove('aktif'));
+        if (arac === 'kalem') document.getElementById('btnKalem').classList.add('aktif');
+        if (arac === 'kova') document.getElementById('btnKova').classList.add('aktif');
+        if (arac === 'silgi') document.getElementById('btnSilgi').classList.add('aktif');
+    }
+
+    // --- UNDO/REDO ---
+    function kaydet() {
+        if (gecmis.length > 20) gecmis.shift();
+        gecmis.push(tuval.toDataURL());
+        gelecek = [];
+    }
+
+    function geriAl() {
+        if (gecmis.length > 1) { 
+            gelecek.push(gecmis.pop()); 
+            resmiGeriYukle(gecmis[gecmis.length - 1]);
         }
+    }
 
-        document.getElementById('ozelRenkSecici').addEventListener('input', (e) => {
-            aktifRenk = e.target.value;
-            if(aktifArac === 'silgi') aracDegistir('kalem');
-        });
-
-        document.getElementById('kalinlikAyari').addEventListener('input', (e) => aktifKalinlik = e.target.value);
-
-        // --- ARAÇLAR ---
-        function aracDegistir(arac) {
-            aktifArac = arac;
-            document.querySelectorAll('.arac-btn').forEach(btn => btn.classList.remove('aktif'));
-            if (arac === 'kalem') document.getElementById('btnKalem').classList.add('aktif');
-            if (arac === 'kova') document.getElementById('btnKova').classList.add('aktif');
-            if (arac === 'silgi') document.getElementById('btnSilgi').classList.add('aktif');
+    function ileriAl() {
+        if (gelecek.length > 0) {
+            let sonraki = gelecek.pop();
+            gecmis.push(sonraki);
+            resmiGeriYukle(sonraki);
         }
+    }
 
-        // --- UNDO/REDO ---
-        function kaydet() {
-            if (gecmis.length > 20) gecmis.shift();
-            gecmis.push(tuval.toDataURL());
-            gelecek = [];
-        }
-
-        function geriAl() {
-            if (gecmis.length > 1) { 
-                gelecek.push(gecmis.pop()); 
-                resmiGeriYukle(gecmis[gecmis.length - 1]);
-            }
-        }
-
-        function ileriAl() {
-            if (gelecek.length > 0) {
-                let sonraki = gelecek.pop();
-                gecmis.push(sonraki);
-                resmiGeriYukle(sonraki);
-            }
-        }
-
-        function resmiGeriYukle(dataUrl) {
-            let img = new Image();
-            img.src = dataUrl;
-            img.onload = () => {
-                ctx.clearRect(0, 0, tuval.width, tuval.height);
-                ctx.drawImage(img, 0, 0);
-            }
-        }
-
-        // --- RESİM YÜKLEME ---
-        function resmiYukle(kutu, yol) {
-            document.querySelectorAll('.resim-kutusu').forEach(k => k.classList.remove('secili'));
-            kutu.classList.add('secili');
-
-            const img = new Image();
-            img.src = yol;
-            img.crossOrigin = "Anonymous";
-            img.onload = function() {
-                yuklenenResim = img;
-                gecmis = []; gelecek = [];
-                resmiEkranaBas(img);
-                kaydet(); 
-            }
-        }
-
-        function resmiEkranaBas(img) {
+    function resmiGeriYukle(dataUrl) {
+        let img = new Image();
+        img.src = dataUrl;
+        img.onload = () => {
             ctx.clearRect(0, 0, tuval.width, tuval.height);
-            let oran = Math.min(tuval.width / img.width, tuval.height / img.height);
-            let w = img.width * oran;
-            let h = img.height * oran;
-            let x = (tuval.width - w) / 2;
-            let y = (tuval.height - h) / 2;
-            ctx.drawImage(img, x, y, w, h);
+            ctx.drawImage(img, 0, 0);
         }
+    }
 
-        function resmiTemizle() {
-            if(confirm("Görkem, resmi baştan boyamak ister misin?")) {
-                if(yuklenenResim) {
-                    resmiEkranaBas(yuklenenResim);
-                    kaydet();
-                }
-            }
+    // --- RESİM YÜKLEME ---
+    function resmiYukle(kutu, yol) {
+        document.querySelectorAll('.resim-kutusu').forEach(k => k.classList.remove('secili'));
+        kutu.classList.add('secili');
+
+        const img = new Image();
+        img.src = yol;
+        img.crossOrigin = "Anonymous";
+        img.onload = function() {
+            yuklenenResim = img;
+            gecmis = []; gelecek = [];
+            resmiEkranaBas(img);
+            kaydet(); 
         }
+    }
 
-        function resmiIndir() {
-            const link = document.createElement('a');
-            link.download = 'Görkem_Boyamasi.png';
-            link.href = tuval.toDataURL();
-            link.click();
-        }
+    function resmiEkranaBas(img) {
+        ctx.clearRect(0, 0, tuval.width, tuval.height);
+        let oran = Math.min(tuval.width / img.width, tuval.height / img.height);
+        let w = img.width * oran;
+        let h = img.height * oran;
+        let x = (tuval.width - w) / 2;
+        let y = (tuval.height - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+    }
 
-        // --- ÇİZİM MOTORU ---
-        function pozisyonAl(e) {
-            const rect = tuval.getBoundingClientRect();
-            const scaleX = tuval.width / rect.width;
-            const scaleY = tuval.height / rect.height;
-            let clientX = e.clientX;
-            let clientY = e.clientY;
-            if(e.touches && e.touches.length > 0) {
-                clientX = e.touches[0].clientX;
-                clientY = e.touches[0].clientY;
-            }
-            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
-        }
-
-        function cizimBaslat(e) {
-            const pos = pozisyonAl(e);
-            if (aktifArac === 'kova') {
-                kovaIleDoldur(Math.floor(pos.x), Math.floor(pos.y));
-            } else {
-                cizimYapiyor = true;
-                ctx.beginPath();
-                ctx.moveTo(pos.x, pos.y);
-            }
-        }
-
-        function cizimDevam(e) {
-            if (!cizimYapiyor || aktifArac === 'kova') return;
-            const pos = pozisyonAl(e);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.lineWidth = aktifKalinlik;
-            ctx.strokeStyle = (aktifArac === 'silgi') ? "#ffffff" : aktifRenk;
-            ctx.stroke();
-        }
-
-        function cizimBitir(e) {
-            if(cizimYapiyor) {
-                cizimYapiyor = false;
-                ctx.closePath();
+    function resmiTemizle() {
+        if(confirm("Görkem, resmi baştan boyamak ister misin?")) {
+            if(yuklenenResim) {
+                resmiEkranaBas(yuklenenResim);
                 kaydet();
             }
         }
+    }
 
-        tuval.addEventListener('mousedown', cizimBaslat);
-        tuval.addEventListener('mousemove', cizimDevam);
-        tuval.addEventListener('mouseup', cizimBitir);
-        tuval.addEventListener('mouseleave', cizimBitir);
-        tuval.addEventListener('touchstart', cizimBaslat, {passive: false});
-        tuval.addEventListener('touchmove', cizimDevam, {passive: false});
-        tuval.addEventListener('touchend', cizimBitir);
+    function resmiIndir() {
+        const link = document.createElement('a');
+        link.download = 'Görkem_Boyamasi.png';
+        link.href = tuval.toDataURL();
+        link.click();
+    }
 
-        // --- KOVA (FLOOD FILL - SABİT HASSASİYET: 60) ---
-        function kovaIleDoldur(startX, startY) {
-            const r = parseInt(aktifRenk.slice(1, 3), 16);
-            const g = parseInt(aktifRenk.slice(3, 5), 16);
-            const b = parseInt(aktifRenk.slice(5, 7), 16);
-            const R = r, G = g, B = b;
+    // --- ÇİZİM MOTORU ---
+    function pozisyonAl(e) {
+        const rect = tuval.getBoundingClientRect();
+        const scaleX = tuval.width / rect.width;
+        const scaleY = tuval.height / rect.height;
+        let clientX = e.clientX;
+        let clientY = e.clientY;
+        if(e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        }
+        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+    }
 
-            const imgData = ctx.getImageData(0, 0, tuval.width, tuval.height);
-            const data = imgData.data;
-            const width = tuval.width;
-            const startPos = (startY * width + startX) * 4;
-            const startR = data[startPos], startG = data[startPos+1], startB = data[startPos+2];
+    function cizimBaslat(e) {
+        const pos = pozisyonAl(e);
+        if (aktifArac === 'kova') {
+            kovaIleDoldur(Math.floor(pos.x), Math.floor(pos.y));
+        } else {
+            cizimYapiyor = true;
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+    }
 
-            if (startR === R && startG === G && startB === B) return;
-            if (startR < 50 && startG < 50 && startB < 50) return; 
+    function cizimDevam(e) {
+        // DİKKAT: e.preventDefault() kaldırıldı ki sayfa kayabilsin
+        // Ancak Tuval üzerindeki eylemi kısıtlamak için CSS'teki touch-action kullanılır.
+        if (!cizimYapiyor || aktifArac === 'kova') return;
+        
+        // Sadece çizim yapılırken preventDefault (isteğe bağlı, bazen gereklidir)
+        if(e.cancelable) e.preventDefault(); 
+        
+        const pos = pozisyonAl(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.lineWidth = aktifKalinlik;
+        ctx.strokeStyle = (aktifArac === 'silgi') ? "#ffffff" : aktifRenk;
+        ctx.stroke();
+    }
 
-            const stack = [[startX, startY]];
-            const tolerans = 50; // GÜNCELLENMİŞ HASSASİYET (60)
-
-            while(stack.length) {
-                const [x, y] = stack.pop();
-                const pos = (y * width + x) * 4;
-                const diff = Math.abs(data[pos] - startR) + Math.abs(data[pos+1] - startG) + Math.abs(data[pos+2] - startB);
-                if (diff < tolerans) {
-                    data[pos] = R; data[pos+1] = G; data[pos+2] = B; data[pos+3] = 255;
-                    if (x + 1 < width && data[((y * width + (x + 1)) * 4) + 3] !== 0) stack.push([x + 1, y]);
-                    if (x - 1 >= 0 && data[((y * width + (x - 1)) * 4) + 3] !== 0) stack.push([x - 1, y]);
-                    if (y + 1 < tuval.height && data[(((y + 1) * width + x) * 4) + 3] !== 0) stack.push([x, y + 1]);
-                    if (y - 1 >= 0 && data[(((y - 1) * width + x) * 4) + 3] !== 0) stack.push([x, y - 1]);
-                }
-            }
-            ctx.putImageData(imgData, 0, 0);
+    function cizimBitir(e) {
+        if(cizimYapiyor) {
+            cizimYapiyor = false;
+            ctx.closePath();
             kaydet();
         }
-    </script>
-</body>
-</html>
+    }
+
+    tuval.addEventListener('mousedown', cizimBaslat);
+    tuval.addEventListener('mousemove', cizimDevam);
+    tuval.addEventListener('mouseup', cizimBitir);
+    tuval.addEventListener('mouseleave', cizimBitir);
+    
+    // Mobil Dokunmatik Olayları
+    tuval.addEventListener('touchstart', cizimBaslat, {passive: false});
+    tuval.addEventListener('touchmove', cizimDevam, {passive: false});
+    tuval.addEventListener('touchend', cizimBitir);
+
+    // --- KOVA (FLOOD FILL - SABİT HASSASİYET: 60) ---
+    function kovaIleDoldur(startX, startY) {
+        const r = parseInt(aktifRenk.slice(1, 3), 16);
+        const g = parseInt(aktifRenk.slice(3, 5), 16);
+        const b = parseInt(aktifRenk.slice(5, 7), 16);
+        const R = r, G = g, B = b;
+
+        const imgData = ctx.getImageData(0, 0, tuval.width, tuval.height);
+        const data = imgData.data;
+        const width = tuval.width;
+        const startPos = (startY * width + startX) * 4;
+        const startR = data[startPos], startG = data[startPos+1], startB = data[startPos+2];
+
+        if (startR === R && startG === G && startB === B) return;
+        if (startR < 50 && startG < 50 && startB < 50) return; 
+
+        const stack = [[startX, startY]];
+        const tolerans = 60; // SABİT 60 HASSASİYET
+
+        while(stack.length) {
+            const [x, y] = stack.pop();
+            const pos = (y * width + x) * 4;
+            const diff = Math.abs(data[pos] - startR) + Math.abs(data[pos+1] - startG) + Math.abs(data[pos+2] - startB);
+            if (diff < tolerans) {
+                data[pos] = R; data[pos+1] = G; data[pos+2] = B; data[pos+3] = 255;
+                if (x + 1 < width && data[((y * width + (x + 1)) * 4) + 3] !== 0) stack.push([x + 1, y]);
+                if (x - 1 >= 0 && data[((y * width + (x - 1)) * 4) + 3] !== 0) stack.push([x - 1, y]);
+                if (y + 1 < tuval.height && data[(((y + 1) * width + x) * 4) + 3] !== 0) stack.push([x, y + 1]);
+                if (y - 1 >= 0 && data[(((y - 1) * width + x) * 4) + 3] !== 0) stack.push([x, y - 1]);
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        kaydet();
+    }
+</script>
